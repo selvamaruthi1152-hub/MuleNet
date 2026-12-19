@@ -18,6 +18,63 @@ All accounts, institutions, merchants, transactions and labels are synthetic. No
 
 ---
 
+## System Architecture
+
+The following diagram illustrates the MuleNet detection and evaluation workflow.
+
+```mermaid
+flowchart TD
+    A[Synthetic Multi-Bank Data Generator] --> B[Transaction Dataset]
+    B --> C[Transaction Graph Builder]
+    C --> D[Behavioural Feature Extraction]
+    D --> E[Explainable Detection Engine]
+    E --> F[Account Risk Scoring]
+    F --> G[Suspicious Cluster Detection]
+
+    B --> H[Ground Truth Labels]
+    F --> I[Evaluation Engine]
+    G --> I
+    H --> I
+
+    F --> J[Express REST API]
+    G --> J
+    I --> J
+
+    J --> K[React + TypeScript Dashboard]
+    K --> L[Investigation and Visualization]
+```
+---
+
+## Application Screenshots
+
+### 1. Overview Dashboard
+
+The main dashboard displays transaction statistics, risk distribution,
+priority clusters and detection summaries.
+
+![MuleNet Overview](docs/screenshots/overview.png)
+
+### 2. Network Analysis
+
+Interactive transaction graph showing account relationships and
+suspicious transaction flows.
+
+![MuleNet Network Analysis](docs/screenshots/network.png)
+
+### 3. Suspicious Clusters
+
+Displays connected suspicious accounts and their network evidence.
+
+![MuleNet Suspicious Clusters](docs/screenshots/clusters.png)
+
+### 4. Detection Performance
+
+Displays detection metrics, confusion matrix, precision, recall
+and false-positive analysis.
+
+![MuleNet Detection Performance](docs/screenshots/performance.png)
+ ---
+
 ## Quick start
 
 Requires **Node.js 20+** (developed and tested on Node 22) and npm.
