@@ -2,14 +2,12 @@ services:
   - type: web
     name: mulenet
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
+      # Ephemeral on Render's free tier: writable while the instance runs,
+      # reset to the default dataset on redeploy, restart, or spin-down.
       - key: MULENET_DATA_DIR
-        value: /var/data/mulenet
-    disk:
-      name: mulenet-data
-      mountPath: /var/data
-      sizeGB: 1
+        value: /tmp/mulenet

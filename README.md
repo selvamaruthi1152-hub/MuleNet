@@ -68,18 +68,17 @@ PORT=10000 MULENET_DATA_DIR=/var/data/mulenet npm start
 
 ### Deploying on Render
 
-The repository includes a Render Blueprint (`render.yaml`) that defines the web service and a persistent disk:
+The repository includes a Render Blueprint (`render.yaml`) that defines a free Node.js web service:
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm ci --include=dev && npm run build` |
 | Start command | `npm start` |
 | Health check path | `/api/health` |
-| Persistent disk | `mulenet-data` mounted at `/var/data` (1 GB) |
-| Environment variable | `MULENET_DATA_DIR=/var/data/mulenet` |
-| Instance plan | `starter` (Render requires a paid instance type to attach disks) |
+| Environment variable | `MULENET_DATA_DIR=/tmp/mulenet` |
+| Instance plan | `free` (no persistent disk) |
 
-In Render, choose **New → Blueprint** and connect the repository, or create a **Web Service** manually with the same build/start commands, `MULENET_DATA_DIR`, and disk. Render injects `PORT` automatically; the server listens on `0.0.0.0:$PORT`. Keep the instance count at **1**. No credentials or secrets are required by the application. If you deploy on the free plan without a disk, state is stored on Render's ephemeral filesystem and resets on deploys, restarts and spin-downs.
+In Render, choose **New → Blueprint** and connect the repository, or create a **Web Service** manually with the same build/start commands and `MULENET_DATA_DIR`. Render injects `PORT` automatically; the server listens on `0.0.0.0:$PORT`. Keep the instance count at **1**. No credentials or secrets are required by the application. On the free plan, `/tmp/mulenet` is writable while the instance is running but **ephemeral**: workspace state resets to the default dataset on deploys, restarts, and spin-downs. To retain state, attach a paid persistent disk and point `MULENET_DATA_DIR` at its mount path instead.
 
 ---
 
@@ -257,7 +256,7 @@ mulenet/
 │   ├── App.tsx, main.tsx, types.ts
 ├── index.html
 ├── public/favicon.svg          # static icon copied to dist/
-├── render.yaml                # Render Blueprint (web service + persistent disk)
+├── render.yaml                # Render Blueprint (free Node web service)
 ├── vite.config.ts
 └── package.json
 ```
