@@ -29,10 +29,10 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+// Render (and other hosts) inject PORT; keep 8787 as the local fallback.
 const PORT = Number(process.env.PORT) || 8787;
-// Public hosts route external traffic to the container, so production must bind
-// all interfaces. Local development keeps the loopback default.
-const HOST = process.env.HOST || (IS_PRODUCTION ? '0.0.0.0' : '127.0.0.1');
+// Bind all interfaces so reverse proxies and platform health checks can reach the server.
+const HOST = process.env.HOST || '0.0.0.0';
 
 try {
   store.init();

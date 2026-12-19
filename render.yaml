@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mulenet
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MULENET_DATA_DIR
+        value: /var/data/mulenet
+    disk:
+      name: mulenet-data
+      mountPath: /var/data
+      sizeGB: 1

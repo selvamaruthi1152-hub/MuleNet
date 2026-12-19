@@ -46,7 +46,7 @@ Starts the API server on `http://127.0.0.1:8787` and Vite on `http://127.0.0.1:5
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `8787` | HTTP port; public hosting platforms normally assign this automatically |
-| `HOST` | `0.0.0.0` in production, `127.0.0.1` otherwise | Bind address (`npm start` sets `NODE_ENV=production`; override with `HOST` if required) |
+| `HOST` | `0.0.0.0` | Bind address (override with `HOST` only if required) |
 | `MULENET_DATA_DIR` | `<project>/data` | Directory containing the persisted `state.json`. Use an absolute path on a mounted persistent disk in production |
 
 To reset the workspace to the default dataset, either click **Reset to defaults** in Settings and regenerate from Data Management, or stop the server and delete `state.json` from the data directory (`data/state.json` by default); it is recreated automatically on the next start.
@@ -56,7 +56,7 @@ To reset the workspace to the default dataset, either click **Reset to defaults*
 ```bash
 npm install
 npm run build
-PORT=10000 HOST=0.0.0.0 MULENET_DATA_DIR=/var/data/mulenet npm start
+PORT=10000 MULENET_DATA_DIR=/var/data/mulenet npm start
 ```
 
 - `npm start` sets `NODE_ENV=production`, binds `0.0.0.0:$PORT` (default `8787`) and serves both the API and the built frontend from `dist/`. Use build command `npm run build`, start command `npm start`, and Node.js 20+ (`engines.node`).
@@ -65,6 +65,21 @@ PORT=10000 HOST=0.0.0.0 MULENET_DATA_DIR=/var/data/mulenet npm start
 - Run a **single instance** per state file: the JSON store is a single writer with last-write-wins semantics. Multiple replicas require separate volumes (or replacing storage, which is out of scope).
 - Without a persistent disk the app still runs if the filesystem is writable, regenerating the default dataset whenever the state file disappears; do not rely on that for retained data.
 - The app directory can be treated as immutable at runtime (`dist/` and source only); only `MULENET_DATA_DIR` must be writable. Runtime state, `dist/`, `node_modules/` and `.env` files are excluded via `.gitignore`.
+
+### Deploying on Render
+
+The repository includes a Render Blueprint (`render.yaml`) that defines the web service and a persistent disk:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| Persistent disk | `mulenet-data` mounted at `/var/data` (1 GB) |
+| Environment variable | `MULENET_DATA_DIR=/var/data/mulenet` |
+| Instance plan | `starter` (Render requires a paid instance type to attach disks) |
+
+In Render, choose **New → Blueprint** and connect the repository, or create a **Web Service** manually with the same build/start commands, `MULENET_DATA_DIR`, and disk. Render injects `PORT` automatically; the server listens on `0.0.0.0:$PORT`. Keep the instance count at **1**. No credentials or secrets are required by the application. If you deploy on the free plan without a disk, state is stored on Render's ephemeral filesystem and resets on deploys, restarts and spin-downs.
 
 ---
 
@@ -242,6 +257,7 @@ mulenet/
 │   ├── App.tsx, main.tsx, types.ts
 ├── index.html
 ├── public/favicon.svg          # static icon copied to dist/
+├── render.yaml                # Render Blueprint (web service + persistent disk)
 ├── vite.config.ts
 └── package.json
 ```
